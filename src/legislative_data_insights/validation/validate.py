@@ -4,7 +4,7 @@ import pandas as pd
 
 from ..etl.readers import LegislativeData
 from ..etl.writers import Writer
-from data_models import (
+from .data_models import (
     BILLS_MODEL,
     LEGISLATORS_MODEL,
     VOTES_MODEL,
@@ -31,6 +31,10 @@ class DataValidator:
         self.validate_legislators(data.legislators)
         self.validate_votes(data.votes)
         self.validate_vote_results(data.vote_results)
+        if not self.errors_found:
+            self.validate_bills_relationship(data.bills, data.legislators)
+            self.validate_votes_relationship(data.votes, data.bills)
+            self.validate_vote_results_relationship(data.vote_results, data.legislators, data.votes)
 
     def save_validation_report(self) -> None:
         validation_report = pd.DataFrame(self.validation_records)
@@ -92,7 +96,7 @@ class DataValidator:
                 continue
             invalid = set(table[column].unique()) - set(values)
             if invalid:
-                preview = ", ".join(invalid[:5]) if len(invalid) > 5 else ", ".join(invalid)
+                preview = str({int(invalid.pop()) for _ in range(min(len(invalid), 3))})
                 self.validation_records["Table"].append(table_name)
                 self.validation_records["Column"].append(column)
                 self.validation_records["Value"].append(preview)
@@ -117,8 +121,8 @@ class DataValidator:
 
         not_registered = set(referenced_values) - set(registered_values)
         if not_registered:
-            preview = ", ".join(not_registered[:5]) if len(not_registered) > 5 else ", ".join(not_registered)
-            self.validation_records["Table"].append(child_table)
+            preview = str({int(not_registered.pop()) for _ in range(min(len(not_registered), 3))})
+            self.validation_records["Table"].append(child_name)
             self.validation_records["Column"].append(child_column)
             self.validation_records["Value"].append(preview)
             self.validation_records["Type"].append("Reference Without Register")
@@ -129,7 +133,7 @@ class DataValidator:
 
         not_referenced = set(registered_values) - set(referenced_values)
         if not_referenced:
-            preview = ", ".join(not_referenced[:5]) if len(not_referenced) > 5 else ", ".join(not_referenced)
+            preview = str({int(not_referenced.pop()) for _ in range(min(len(not_referenced), 3))})
             self.validation_records["Table"].append(parent_name)
             self.validation_records["Column"].append(parent_column)
             self.validation_records["Value"].append(preview)

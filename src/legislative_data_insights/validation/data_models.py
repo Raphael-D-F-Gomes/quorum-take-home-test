@@ -31,9 +31,9 @@ class ForeignKeyRelation:
 
 BILLS_MODEL = TableModel(
     name="bills",
-    required_columns={"id", "title", "sponsor_id"},
+    required_columns={"id", "title", "Primary Sponsor"},
     unique_columns={"id"},
-    integer_columns={"id", "sponsor_id"},
+    integer_columns={"id", "Primary Sponsor"},
 )
 
 
