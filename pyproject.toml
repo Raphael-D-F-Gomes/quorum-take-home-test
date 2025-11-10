@@ -1,0 +1,28 @@
+[project]
+name = "legislative-data-insights"
+version = "0.1.0"
+description = "Legislative data validation and insights tooling."
+authors = [
+    { name = "Raphael Gomes" }
+]
+requires-python = ">=3.11"
+dependencies = [
+    "click==8.3.0",
+    "colorama==0.4.6",
+    "iniconfig==2.3.0",
+    "numpy==2.3.4",
+    "packaging==25.0",
+    "pandas==2.3.3",
+    "pluggy==1.6.0",
+    "Pygments==2.19.2",
+    "pytest==9.0.0",
+    "python-dateutil==2.9.0.post0",
+    "pytz==2025.2",
+    "six==1.17.0",
+    "tzdata==2025.2",
+]
+
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
