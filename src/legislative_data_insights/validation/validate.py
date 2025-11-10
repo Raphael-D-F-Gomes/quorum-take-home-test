@@ -34,7 +34,8 @@ class DataValidator:
         if not self.errors_found:
             self.validate_bills_relationship(data.bills, data.legislators)
             self.validate_votes_relationship(data.votes, data.bills)
-            self.validate_vote_results_relationship(data.vote_results, data.legislators, data.votes)
+            self.validate_vote_results_relation_with_legislators(data.vote_results, data.legislators)
+            self.validate_vote_results_relation_with_votes(data.vote_results, data.votes)
 
     def save_validation_report(self) -> None:
         validation_report = pd.DataFrame(self.validation_records)
@@ -242,11 +243,10 @@ class DataValidator:
             child_name=VOTES_MODEL.name,
         )
 
-    def validate_vote_results_relationship(
+    def validate_vote_results_relation_with_legislators(
             self,
             vote_results: pd.DataFrame,
             legislators: pd.DataFrame,
-            votes: pd.DataFrame
     ) -> None:
         relationship = TablesRelationship(
             parent_table=legislators,
@@ -259,6 +259,12 @@ class DataValidator:
             parent_name=LEGISLATORS_MODEL.name,
             child_name=VOTE_RESULTS_MODEL.name,
         )
+
+    def validate_vote_results_relation_with_votes(
+            self,
+            vote_results: pd.DataFrame,
+            votes: pd.DataFrame
+    ) -> None:
         relationship = TablesRelationship(
             parent_table=votes,
             child_table=vote_results,

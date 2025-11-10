@@ -1,16 +1,23 @@
 from src.legislative_data_insights.etl.readers import Reader
 from src.legislative_data_insights.etl.writers import Writer
 
+from src.legislative_data_insights.validation.validate import DataValidator
 
 class DataInsights:
     def __init__(self) -> None:
         self.reader = Reader()
         self.writer = Writer()
         self.validate_data = True
+        self.data_validator = DataValidator()
 
     def get_legislator_vote_summary(self) -> None:
         legislators = self.reader.get_legislators_table()
         vote_results = self.reader.get_vote_results_table()
+
+        if self.validate_data:
+            self.data_validator.validate_legislators(legislators)
+            self.data_validator.validate_votes(vote_results)
+            self.data_validator.validate_vote_results_relation_with_legislators(vote_results, legislators)
 
         vote_results.drop(columns=['id'], inplace=True)
         vote_results.rename(columns={'legislator_id': 'id'}, inplace=True)
@@ -28,6 +35,9 @@ class DataInsights:
     def get_bills_vote_summary(self) -> None:
         data = self.reader.get_legislative_data()
         data.vote_results.drop(columns=["id"], inplace=True)
+
+        if self.validate_data:
+            self.data_validator.run_legislative_data_validations(data)
 
         data.votes.rename(columns={'id': 'vote_id'}, inplace=True)
         data.votes.rename(columns={"bill_id": "id"}, inplace=True)
