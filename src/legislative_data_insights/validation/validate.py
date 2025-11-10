@@ -1,8 +1,8 @@
-from typing import Any, Dict, List, Optional, Set
+from typing import Any, Dict, List, Set
 
 import pandas as pd
 
-from ..etl.readers import LegislativeData, Reader
+from ..etl.readers import LegislativeData
 from ..etl.writers import Writer
 from data_models import (
     BILLS_MODEL,
@@ -14,7 +14,7 @@ from data_models import (
 
 
 class DataValidator:
-    def __init__(self, reader: Optional[Reader] = None) -> None:
+    def __init__(self) -> None:
         self.validation_records: Dict[str, List[Any]] = {
             "Table": [],
             "Column": [],
@@ -212,3 +212,57 @@ class DataValidator:
             table_name=VOTE_RESULTS_MODEL.name,
         )
 
+    def validate_bills_relationship(self, bills: pd.DataFrame, legislators: pd.DataFrame) -> None:
+        relationship = TablesRelationship(
+            parent_table=legislators,
+            child_table=bills,
+            parent_column="id",
+            child_column="Primary Sponsor",
+        )
+        self._validate_foreign_keys(
+            tables_relationship=relationship,
+            parent_name=LEGISLATORS_MODEL.name,
+            child_name=BILLS_MODEL.name,
+        )
+
+    def validate_votes_relationship(self, votes: pd.DataFrame, bills: pd.DataFrame) -> None:
+        relationship = TablesRelationship(
+            parent_table=bills,
+            child_table=votes,
+            parent_column="id",
+            child_column="bill_id",
+        )
+        self._validate_foreign_keys(
+            tables_relationship=relationship,
+            parent_name=BILLS_MODEL.name,
+            child_name=VOTES_MODEL.name,
+        )
+
+    def validate_vote_results_relationship(
+            self,
+            vote_results: pd.DataFrame,
+            legislators: pd.DataFrame,
+            votes: pd.DataFrame
+    ) -> None:
+        relationship = TablesRelationship(
+            parent_table=legislators,
+            child_table=vote_results,
+            parent_column="id",
+            child_column="legislator_id",
+        )
+        self._validate_foreign_keys(
+            tables_relationship=relationship,
+            parent_name=LEGISLATORS_MODEL.name,
+            child_name=VOTE_RESULTS_MODEL.name,
+        )
+        relationship = TablesRelationship(
+            parent_table=votes,
+            child_table=vote_results,
+            parent_column="id",
+            child_column="vote_id",
+        )
+        self._validate_foreign_keys(
+            tables_relationship=relationship,
+            parent_name=VOTES_MODEL.name,
+            child_name=VOTE_RESULTS_MODEL.name,
+        )

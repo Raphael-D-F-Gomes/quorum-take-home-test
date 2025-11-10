@@ -60,4 +60,3 @@ VOTE_RESULTS_MODEL = TableModel(
     integer_columns={"id", "legislator_id", "vote_id", "vote_type"},
     allowed_values={"vote_type": {1, 2}},
 )
-
