@@ -16,8 +16,11 @@ class DataInsights:
 
         if self.validate_data:
             self.data_validator.validate_legislators(legislators)
-            self.data_validator.validate_votes(vote_results)
+            self.data_validator.validate_vote_results(vote_results)
             self.data_validator.validate_vote_results_relation_with_legislators(vote_results, legislators)
+            errors_found = self.data_validator.save_validation_report()
+            if errors_found:
+                raise Exception("Validation Error")
 
         vote_results.drop(columns=['id'], inplace=True)
         vote_results.rename(columns={'legislator_id': 'id'}, inplace=True)
@@ -34,11 +37,14 @@ class DataInsights:
 
     def get_bills_vote_summary(self) -> None:
         data = self.reader.get_legislative_data()
-        data.vote_results.drop(columns=["id"], inplace=True)
 
         if self.validate_data:
             self.data_validator.run_legislative_data_validations(data)
+            errors_found = self.data_validator.save_validation_report()
+            if errors_found:
+                raise Exception("Validation Error")
 
+        data.vote_results.drop(columns=["id"], inplace=True)
         data.votes.rename(columns={'id': 'vote_id'}, inplace=True)
         data.votes.rename(columns={"bill_id": "id"}, inplace=True)
 

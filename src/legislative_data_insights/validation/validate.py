@@ -37,9 +37,12 @@ class DataValidator:
             self.validate_vote_results_relation_with_legislators(data.vote_results, data.legislators)
             self.validate_vote_results_relation_with_votes(data.vote_results, data.votes)
 
-    def save_validation_report(self) -> None:
+    def save_validation_report(self) -> bool:
+        if self.errors_found:
+            print("Input data has errors, verify the validation report.")
         validation_report = pd.DataFrame(self.validation_records)
         Writer().save_output_table("validation_report", validation_report)
+        return self.errors_found
 
     def _validate_columns(self, *, actual_columns: Set[str], expected_columns: Set[str], table_name: str) -> None:
         missing = sorted(expected_columns - actual_columns)
@@ -222,7 +225,7 @@ class DataValidator:
             parent_table=legislators,
             child_table=bills,
             parent_column="id",
-            child_column="Primary Sponsor",
+            child_column="sponsor_id",
         )
         self._validate_foreign_keys(
             tables_relationship=relationship,
