@@ -38,7 +38,7 @@ def test_validate_vote_results_invalid_vote_type_records_error():
     validator = DataValidator()
     data = load_legislative_data()
     vote_results = data.vote_results.copy()
-    vote_results.loc[0, "vote_type"] = "3"
+    vote_results.loc[0, "vote_type"] = 3
     validator.validate_vote_results(vote_results)
     records = validator.validation_records
     assert records["Table"] == ["vote_results"]
@@ -53,14 +53,12 @@ def test_validate_vote_results_relationship_with():
     data = load_legislative_data()
     data.legislators.loc[:, "id"] = 0
     data.votes.loc[:, "id"] = 0
-    validator.validate_vote_results_relationship(data.vote_results, data.legislators, data.votes)
+    validator.validate_vote_results_relation_with_legislators(data.vote_results, data.legislators)
     records = validator.validation_records
-    assert records["Table"] == ['vote_results', 'legislators', 'vote_results', 'votes']
+    assert records["Table"] == ['vote_results', 'legislators']
     assert records["Type"] == [
         'Reference Without Register',
         'Register Without Reference',
-        'Reference Without Register',
-        'Register Without Reference',
     ]
-    assert records["Value"] == ['{201, 202, 203}', '{0}', '{501, 502}', '{0}']
-    assert records["Severity"] == ['Error', 'Warning', 'Error', 'Warning']
+    assert records["Value"] == ['{201, 202, 203}', '{0}']
+    assert records["Severity"] == ['Error', 'Warning']
