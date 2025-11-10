@@ -1,16 +1,18 @@
+import pandas as pd
+
 from src.legislative_data_insights.etl.readers import Reader
 from src.legislative_data_insights.etl.writers import Writer
 
 from src.legislative_data_insights.validation.validate import DataValidator
 
 class DataInsights:
-    def __init__(self) -> None:
+    def __init__(self, validate_data: bool = True) -> None:
         self.reader = Reader()
         self.writer = Writer()
-        self.validate_data = True
+        self.validate_data = validate_data
         self.data_validator = DataValidator()
 
-    def get_legislator_vote_summary(self) -> None:
+    def get_legislator_vote_summary(self) -> pd.DataFrame:
         legislators = self.reader.get_legislators_table()
         vote_results = self.reader.get_vote_results_table()
 
@@ -33,9 +35,9 @@ class DataInsights:
             legislators_vote_count.drop(columns=[-1], inplace=True)
         legislators_vote_count.rename(columns={1: "num_supported_bills", 2: "num_opposed_bills"}, inplace=True)
 
-        self.writer.save_output_table("legislators-support-oppose-count", legislators_vote_count)
+        return legislators_vote_count
 
-    def get_bills_vote_summary(self) -> None:
+    def get_bills_vote_summary(self) -> pd.DataFrame:
         data = self.reader.get_legislative_data()
 
         if self.validate_data:
@@ -65,10 +67,4 @@ class DataInsights:
         )
         bills_vote_count.drop(columns=["sponsor_id"], inplace=True)
 
-        self.writer.save_output_table("bills", bills_vote_count)
-
-
-if __name__ == "__main__":
-    d = DataInsights()
-    d.get_bills_vote_summary()
-
+        return bills_vote_count

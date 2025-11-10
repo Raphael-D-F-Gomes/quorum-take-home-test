@@ -1,6 +1,7 @@
 import click
 
-from .data_analysis.get_insights import DataInsights
+from src.legislative_data_insights.data_analysis.get_insights import DataInsights
+from src.legislative_data_insights.etl.writers import Writer
 
 
 @click.group()
@@ -12,22 +13,23 @@ from .data_analysis.get_insights import DataInsights
 )
 @click.pass_context
 def cli(ctx: click.Context, validate_data: bool) -> None:
-    insights = DataInsights()
-    insights.validate_data = validate_data
+    insights = DataInsights(validate_data)
     ctx.obj = insights
 
 
 @cli.command(name="legislator-summary")
 @click.pass_obj
 def legislator_summary(insights: DataInsights) -> None:
-    insights.get_legislator_vote_summary()
+    legislators_vote_count = insights.get_legislator_vote_summary()
+    Writer().save_output_table("legislators-support-oppose-count", legislators_vote_count)
     click.echo("Legislator vote summary saved.")
 
 
 @cli.command(name="bill-summary")
 @click.pass_obj
 def bill_summary(insights: DataInsights) -> None:
-    insights.get_bills_vote_summary()
+    bills_vote_count = insights.get_bills_vote_summary()
+    Writer().save_output_table("bills", bills_vote_count)
     click.echo("Bill vote summary saved.")
 
 
